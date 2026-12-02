@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "smolagents-kosa8"
+version = "0.1.0"
+description = "kosa8 Cloud microVM sandboxes as a remote Python executor for Hugging Face smolagents"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "kosa8" }]
+requires-python = ">=3.10,<4.0"
+keywords = ["smolagents", "agents", "sandbox", "code-execution", "kosa8", "microvm"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Tested against 1.26; the executor builds on RemotePythonExecutor.
+    "smolagents>=1.26,<2",
+    "kosa8>=0.12.0,<1",
+]
+
+[project.urls]
+Homepage = "https://kosa8.com"
+Documentation = "https://github.com/kosa8ai/smolagents-kosa8#readme"
+Repository = "https://github.com/kosa8ai/smolagents-kosa8"
+Issues = "https://github.com/kosa8ai/smolagents-kosa8/issues"
+
+# For the executor registry smolagents plans (huggingface/smolagents#2722): `CodeAgent(executor_type="kosa8")`.
+[project.entry-points."smolagents.executors"]
+kosa8 = "smolagents_kosa8:Kosa8Executor"
+
+[dependency-groups]
+# numpy: the final_answer tool definition smolagents sends imports it.
+test = ["pytest>=8", "numpy"]
+dev = ["pytest>=8", "numpy", "ruff>=0.6", "twine>=5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["smolagents_kosa8"]
+
+[tool.hatch.build.targets.sdist]
+include = ["smolagents_kosa8", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["kosa8_live: runs against kosa8 Cloud (needs KOSA8_API_KEY)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "RUF100"]
